@@ -15,21 +15,21 @@
   "MACROS": {
     "RM_IHPSG13_1P_256x16_c2_bm_bist": {
       "instances": {
-        "imem0": {
+        "u_e0.u_imem.u_macro": {
           "location": [
             3.36,
             3.78
           ],
           "orientation": "FS"
         },
-        "imem1": {
+        "u_e1.u_imem.u_macro": {
           "location": [
             250.64,
             3.78
           ],
           "orientation": "FS"
         },
-        "sat": {
+        "u_look.u_sat.u_sram.u_macro": {
           "location": [
             497.92,
             3.78
@@ -57,13 +57,14 @@
     }
   },
   "PDN_MACRO_CONNECTIONS": [
-    "imem0 VPWR VGND VDD! VSS!",
-    "imem0 VPWR VGND VDDARRAY! VSS!",
-    "imem1 VPWR VGND VDD! VSS!",
-    "imem1 VPWR VGND VDDARRAY! VSS!",
-    "sat VPWR VGND VDD! VSS!",
-    "sat VPWR VGND VDDARRAY! VSS!"
+    "u_e0.u_imem.u_macro VPWR VGND VDD! VSS!",
+    "u_e0.u_imem.u_macro VPWR VGND VDDARRAY! VSS!",
+    "u_e1.u_imem.u_macro VPWR VGND VDD! VSS!",
+    "u_e1.u_imem.u_macro VPWR VGND VDDARRAY! VSS!",
+    "u_look.u_sat.u_sram.u_macro VPWR VGND VDD! VSS!",
+    "u_look.u_sat.u_sram.u_macro VPWR VGND VDDARRAY! VSS!"
   ],
+  "VERILOG_DEFINES": ["SYNTHESIS", "ASIC_SRAM"],
   "PDN_CFG": "dir::pdn_cfg.tcl",
   "EXTEND_STRIPES_SRAM_ARRAY_EVERY_OTHER": true,
   "ERROR_ON_PDN_VIOLATIONS": 0,

@@ -1,13 +1,13 @@
-# Diagnostic only. Full-height Metal4 SRAM stripes, no TopMetal1.
-# OpenROAD.IRDropReport is off on this branch because analyze_power_grid
-# aborts on the SRAM LEF Metal4 spacing obstruction. That is not signoff.
-# The production branch physical-cmos5l-sram3 is unchanged.
+# Full-chip hardening of frozen tt_um_protocol_oracle_u.
+# Full-height Metal4 stripes. No TopMetal1. OpenROAD.IRDropReport stays off
+# because analyze_power_grid treats the SRAM LEF Metal4 spacing bar as a short.
+# That step did not pass. See docs/lef_metal4_obstruction.md.
 # This workflow does not submit a design for fabrication.
 name: gds
 
 on:
   push:
-    branches: [physical-cmos5l-sram3-m4diag]
+    branches: [physical-cmos5l-oracle-u]
   workflow_dispatch:
 
 jobs:
