@@ -257,6 +257,89 @@ def extend(reader, layer, sram_layer, clearance_um, stack_pitch, pin_face_margin
     def is_full(b):
         return b.yMin() <= ylo + full_tol and b.yMax() >= yhi - full_tol
 
+    def merge_intervals(spans):
+        spans = sorted((a, b) for a, b in spans if b > a)
+        merged = []
+        for a, b in spans:
+            if not merged or a > merged[-1][1]:
+                merged.append([a, b])
+            else:
+                merged[-1][1] = max(merged[-1][1], b)
+        return [(a, b) for a, b in merged]
+
+    def sram_stripe_ys(inst, col, net_name):
+        """Y ranges of one SRAM power stripe.
+
+        Array columns carry VDD! and VDDARRAY! at the same x with a gap
+        between them (LEF y 38.825-45.465).  That gap is Metal4 obstruction.
+        A single full-height box down the column is the PSM-0043 short from
+        run 47679348961.  Metal is drawn on the same-net pins and from the
+        macro edge out to the core boundary, so each piece still meets the
+        grid.  Columns whose pins already cover the macro height stay one
+        full-height stripe.
+        """
+        master = inst.getMaster()
+        ib = inst.getBBox()
+        ox, oy = ib.xMin(), ib.yMin()
+        h = master.getHeight()
+        flipped = inst.getOrient() == "MX"
+        tol = int(0.05 * dbu)
+        spans = []
+        for pin_name in SRAM_PINS[net_name]:
+            mterm = master.findMTerm(pin_name)
+            if mterm is None:
+                continue
+            for mpin in mterm.getMPins():
+                for box in mpin.getGeometry():
+                    if box.getTechLayer().getName() != layer:
+                        continue
+                    rx0, rx1 = ox + box.xMin(), ox + box.xMax()
+                    if abs(rx0 - col[0]) > tol or abs(rx1 - col[1]) > tol:
+                        continue
+                    if flipped:
+                        ry0, ry1 = oy + h - box.yMax(), oy + h - box.yMin()
+                    else:
+                        ry0, ry1 = oy + box.yMin(), oy + box.yMax()
+                    spans.append((ry0, ry1))
+        if not spans:
+            return [(ylo, yhi)]
+        return merge_intervals([(ylo, ib.yMin()), (ib.yMax(), yhi)] + spans)
+
+    def hole_is_unpinned_sram(x0, x1, gy0, gy1, net_name):
+        """A missing stripe interval that is inside an SRAM and off its same-net pins."""
+        inside = False
+        tol = int(0.05 * dbu)
+        for inst in block.getInsts():
+            master = inst.getMaster()
+            if not (master.isBlock() and is_sram(master)):
+                continue
+            ib = inst.getBBox()
+            if x1 <= ib.xMin() or x0 >= ib.xMax() or gy1 <= ib.yMin() or gy0 >= ib.yMax():
+                continue
+            if gy0 < ib.yMin() - 1 or gy1 > ib.yMax() + 1:
+                return False
+            inside = True
+            ox, oy, h = ib.xMin(), ib.yMin(), master.getHeight()
+            flipped = inst.getOrient() == "MX"
+            for pin_name in SRAM_PINS[net_name]:
+                mterm = master.findMTerm(pin_name)
+                if mterm is None:
+                    continue
+                for mpin in mterm.getMPins():
+                    for box in mpin.getGeometry():
+                        if box.getTechLayer().getName() != layer:
+                            continue
+                        rx0, rx1 = ox + box.xMin(), ox + box.xMax()
+                        if rx1 <= x0 + tol or rx0 >= x1 - tol:
+                            continue
+                        if flipped:
+                            ry0, ry1 = oy + h - box.yMax(), oy + h - box.yMin()
+                        else:
+                            ry0, ry1 = oy + box.yMin(), oy + box.yMax()
+                        if ry1 > gy0 + 1 and ry0 < gy1 - 1:
+                            return False
+        return inside
+
     def xkey(b):
         return int(((b.xMin() + b.xMax()) // 2) // (0.01 * dbu))   # stripe centre, 0.01 um bins
 
@@ -305,6 +388,27 @@ def extend(reader, layer, sram_layer, clearance_um, stack_pitch, pin_face_margin
                         odb.dbSBox_destroy(b)
                         dropped += 1
             else:
+                segs = merge_intervals((b.yMin(), b.yMax()) for b in sb)
+                holes = []
+                cursor = ylo
+                for a, b in segs:
+                    if a > cursor + 1:
+                        holes.append((cursor, a))
+                    cursor = max(cursor, b)
+                if yhi > cursor + 1:
+                    holes.append((cursor, yhi))
+                if holes and all(hole_is_unpinned_sram(x0, x1, a, b, net_name) for a, b in holes):
+                    # Filling this hole recreates the Metal4 short.  Leave the
+                    # segments as wires only: a partial pin box fails the
+                    # Tiny Tapeout edge check, and the full-height columns
+                    # still supply the port shapes that reach both edges.
+                    print(f"[INFO] {net_name}: kept {len(sb)} segments at x={cx/dbu:.2f} um "
+                          f"({len(holes)} SRAM pin notch(es) left open)")
+                    if bpin is not None:
+                        for p in pgroups.pop(k, []):
+                            odb.dbBox_destroy(p)
+                            pins_dropped += 1
+                    continue
                 if not (on_sram_column(x0, x1, net_name) and clear_of_rails(x0, x1, net_name) and clear_of_pins(x0, x1)):
                     print(f"[WARNING] {net_name}: partial-height stripe at x={cx/dbu:.2f} um is blocked from running "
                           f"full height; the Tiny Tapeout pin check will reject its pin boxes")
@@ -615,10 +719,16 @@ def extend(reader, layer, sram_layer, clearance_um, stack_pitch, pin_face_margin
                     elif lyr.getName() not in (layer, "Metal1") and (b.xMax() - b.xMin()) < (b.yMax() - b.yMin()) * 8:
                         odb.dbSBox_destroy(b)      # pdngen's small patch on an intermediate layer of that via stack
                 stripes = [b for b in stripes if b not in crossing]
+                notched = 0
                 for c in columns:
-                    stripes.append(odb.dbSBox_create(swire, m, c[0], ylo, c[1], yhi, "STRIPE"))
-                    if bpin is not None:
-                        odb.dbBox_create(bpin, m, c[0], ylo, c[1], yhi)
+                    intervals = sram_stripe_ys(inst, c, net_name)
+                    if len(intervals) > 1:
+                        notched += 1
+                    for y0, y1 in intervals:
+                        box = odb.dbSBox_create(swire, m, c[0], y0, c[1], y1, "STRIPE")
+                        stripes.append(box)
+                        if bpin is not None and is_full(box):
+                            odb.dbBox_create(bpin, m, c[0], y0, c[1], y1)
                     added += 1
                     # rail vias where the new stripe crosses a Metal1 rail outside the macro
                     cx = (c[0] + c[1]) // 2
@@ -630,7 +740,7 @@ def extend(reader, layer, sram_layer, clearance_um, stack_pitch, pin_face_margin
                             for via in rail_vias:
                                 odb.dbSBox_create(swire, via, cx, ry, "STRIPE")
                 print(f"[INFO] {inst.getName()}: {net_name}: {removed} tile stripes replaced by {len(columns)} on the macro's tracks "
-                      f"({len(rail_vias)} via masters per rail crossing)")
+                      f"({notched} notched at the pin gap, {len(rail_vias)} via masters per rail crossing)")
                 continue
 
             # ---- CFGMEM-style macro: stripes on the tile grid pass straight through
