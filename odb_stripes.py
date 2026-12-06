@@ -98,6 +98,96 @@ def extend(reader, layer, sram_layer, clearance_um, stack_pitch, pin_face_margin
     # The stacks from a stripe down to an SRAM power column on a lower layer
     sram_vias = [] if same_layer else stack(sram_layer, layer, lambda c: max(c, key=height))
     print(f"[INFO] rail via stack: {' + '.join(v.getName() for v in rail_vias) or 'none'}")
+
+    def via_layer_boxes(via, layer_name):
+        return [b for b in via.getBoxes()
+                if b.getTechLayer() is not None and b.getTechLayer().getName() == layer_name]
+
+    def notch_bridge_via():
+        """Tech via from the stripe layer straight to TopMetal1.
+
+        A notched column is two Metal4 segments. The gap between them is a
+        Metal4 obstruction, and Metal3 is obstructed over the whole macro, so
+        the segments cannot be joined on Metal4 or by a via that lands on
+        Metal3. TopMetal1 is not in the SRAM LEF. The via is copied into the
+        block so the same dbSBox path as the rail stacks can place it.
+        """
+        if tech.findLayer("TopMetal1") is None:
+            return None
+        cands = []
+        for v in tech.getVias():
+            bot, top = v.getBottomLayer(), v.getTopLayer()
+            if bot is None or top is None:
+                continue
+            if bot.getName() != layer or top.getName() != "TopMetal1":
+                continue
+            if not via_layer_boxes(v, layer) or not via_layer_boxes(v, "TopMetal1"):
+                continue
+            cands.append(v)
+        if not cands:
+            return None
+        tech_via = min(cands, key=lambda v: max(b.xMax() - b.xMin() for b in via_layer_boxes(v, layer)))
+        name = "notch_bridge_" + tech_via.getName()
+        block_via = block.findVia(name)
+        if block_via is None:
+            block_via = odb.dbVia_create(block, name, tech_via, "R0")
+        return block_via
+
+    bridge_via = notch_bridge_via()
+    if bridge_via is None:
+        print("[WARNING] no Metal4–TopMetal1 via in the tech: notched SRAM columns stay as two components")
+    else:
+        print(f"[INFO] notch bridge via: {bridge_via.getName()}")
+
+    def bridge_notch(swire, tm, via, col, intervals):
+        """Strap TopMetal1 across one pin-gap and via it down onto each Metal4 segment.
+
+        The via origin stays far enough inside the segment that the via's
+        Metal4 pad does not enter the gap. The strap is not added to the
+        power port: only a full-height Metal4 box is a port shape.
+        """
+        m4 = via_layer_boxes(via, layer)
+        top = via_layer_boxes(via, "TopMetal1")
+        if not m4 or not top:
+            return 0
+        col_w = col[1] - col[0]
+        if max(b.xMax() - b.xMin() for b in m4) > col_w:
+            print(f"[WARNING] {via.getName()} Metal4 pad is wider than the column "
+                  f"({col_w / dbu:.3f} um); notch left open")
+            return 0
+        m4_above = max(b.yMax() for b in m4)
+        m4_below = min(b.yMin() for b in m4)
+        tm_above = max(b.yMax() for b in top)
+        tm_below = min(b.yMin() for b in top)
+        cx = (col[0] + col[1]) // 2
+        if cx + min(b.xMin() for b in m4) < col[0] or cx + max(b.xMax() for b in m4) > col[1]:
+            print(f"[WARNING] {via.getName()} Metal4 pad does not fit on the column at x={cx / dbu:.3f} um")
+            return 0
+        half = col_w // 2
+        x0, x1 = cx - half, cx + half
+        if (x1 - x0) % 2:
+            x1 += 1
+        made = 0
+        for (y0, y1), (z0, z1) in zip(intervals, intervals[1:]):
+            y_lo = y1 - 1 - m4_above
+            y_hi = z0 + 1 - m4_below
+            if y_lo + m4_below < y0 or y_hi + m4_above > z1:
+                print(f"[WARNING] notch at x={cx / dbu:.3f} um is too short for {via.getName()}")
+                continue
+            if odb.dbSBox_create(swire, via, cx, y_lo, "STRIPE") is None:
+                continue
+            if odb.dbSBox_create(swire, via, cx, y_hi, "STRIPE") is None:
+                continue
+            sy0 = y_lo + tm_below
+            sy1 = y_hi + tm_above
+            if (x1 - x0) % 2 == 0 and (sy1 - sy0) % 2:
+                sy1 += 1
+            strap = odb.dbSBox_create(swire, tm, x0, sy0, x1, sy1, "STRIPE")
+            if strap is None:
+                print(f"[WARNING] TopMetal1 strap at x={cx / dbu:.3f} um was rejected")
+                continue
+            made += 1
+        return made
     if not same_layer:
         print(f"[INFO] SRAM column via stack ({sram_layer} -> {layer}): {' + '.join(v.getName() for v in sram_vias) or 'none'}")
 
@@ -720,6 +810,8 @@ def extend(reader, layer, sram_layer, clearance_um, stack_pitch, pin_face_margin
                         odb.dbSBox_destroy(b)      # pdngen's small patch on an intermediate layer of that via stack
                 stripes = [b for b in stripes if b not in crossing]
                 notched = 0
+                bridged = 0
+                tm = tech.findLayer("TopMetal1")
                 for c in columns:
                     intervals = sram_stripe_ys(inst, c, net_name)
                     if len(intervals) > 1:
@@ -729,6 +821,8 @@ def extend(reader, layer, sram_layer, clearance_um, stack_pitch, pin_face_margin
                         stripes.append(box)
                         if bpin is not None and is_full(box):
                             odb.dbBox_create(bpin, m, c[0], y0, c[1], y1)
+                    if len(intervals) > 1 and bridge_via is not None and tm is not None:
+                        bridged += bridge_notch(swire, tm, bridge_via, c, intervals)
                     added += 1
                     # rail vias where the new stripe crosses a Metal1 rail outside the macro
                     cx = (c[0] + c[1]) // 2
@@ -740,7 +834,8 @@ def extend(reader, layer, sram_layer, clearance_um, stack_pitch, pin_face_margin
                             for via in rail_vias:
                                 odb.dbSBox_create(swire, via, cx, ry, "STRIPE")
                 print(f"[INFO] {inst.getName()}: {net_name}: {removed} tile stripes replaced by {len(columns)} on the macro's tracks "
-                      f"({notched} notched at the pin gap, {len(rail_vias)} via masters per rail crossing)")
+                      f"({notched} notched at the pin gap, {bridged} joined over it on TopMetal1, "
+                      f"{len(rail_vias)} via masters per rail crossing)")
                 continue
 
             # ---- CFGMEM-style macro: stripes on the tile grid pass straight through
