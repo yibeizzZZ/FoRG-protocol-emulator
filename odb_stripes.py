@@ -109,8 +109,10 @@ def extend(reader, layer, sram_layer, clearance_um, stack_pitch, pin_face_margin
         A notched column is two Metal4 segments. The gap between them is a
         Metal4 obstruction, and Metal3 is obstructed over the whole macro, so
         the segments cannot be joined on Metal4 or by a via that lands on
-        Metal3. TopMetal1 is not in the SRAM LEF. The via is copied into the
-        block so the same dbSBox path as the rail stacks can place it.
+        Metal3. TopMetal1 is not in the SRAM LEF. The tech via is placed
+        directly: a block via copied under a new name is written into the
+        special net but not into the DEF VIAS section, and the next read
+        rejects it as undefined.
         """
         if tech.findLayer("TopMetal1") is None:
             return None
@@ -126,12 +128,7 @@ def extend(reader, layer, sram_layer, clearance_um, stack_pitch, pin_face_margin
             cands.append(v)
         if not cands:
             return None
-        tech_via = min(cands, key=lambda v: max(b.xMax() - b.xMin() for b in via_layer_boxes(v, layer)))
-        name = "notch_bridge_" + tech_via.getName()
-        block_via = block.findVia(name)
-        if block_via is None:
-            block_via = odb.dbVia_create(block, name, tech_via, "R0")
-        return block_via
+        return min(cands, key=lambda v: max(b.xMax() - b.xMin() for b in via_layer_boxes(v, layer)))
 
     bridge_via = notch_bridge_via()
     if bridge_via is None:
