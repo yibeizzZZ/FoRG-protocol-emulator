@@ -1,0 +1,29 @@
+Pinned for the three-SRAM physical experiment. No local PDK is installed.
+
+Tiny Tapeout template main: 3b87b05b738e62103995470f655c4d218d6407fb
+  chore: update CI and tooling for ttihp27a (2026-12-03)
+  LibreLane noted in that template's devcontainer: 3.1.0.dev8
+  Workflow used here matches that template: ubuntu-26.04, actions/checkout@v7
+
+tt-gds-action tag ttihp27a: c3bc88b5690120c76e1dbd802544452cd36fa40c
+  (2026-12-03)
+
+SRAM example TinyTapeout/ttihp-cmos5l-sram-example main: 15ac9bc8560384d1ca7b24e5df0b7b82357d98db
+  (2026-11-05)
+  Copied without edit: librelane_plugin_sram_pdn.py, odb_stripes.py, src/pdn_cfg.tcl, src/sram_bb.v
+  src/config.json keeps that example's PDN pitch, width, spacing, offset, and
+  ExtendPowerStripes substitution. Instance names and locations are this experiment.
+
+PDK selected by the action: ihp-sg13cmos5l
+SRAM views the config asks the PDK for:
+  libs.ref/sg13cmos5l_sram/{lef,lib,gds}/RM_IHPSG13_1P_256x16_c2_bm_bist*
+The Tiny Tapeout example says sg13cmos5l_sram is a link to sg13g2_sram.
+
+Competition: Jane Street Protocol Emulator ASIC, March 2027 shuttle, maximum 8x4.
+This experiment declares tiles: 8x4. Tile list in the template still includes 8x4.
+Declared clock: 10 MHz, so CLOCK_PERIOD is 100 ns.
+
+Local copies of the macro views, downloaded earlier from IHP-Open-PDK dev
+ihp-sg13g2/libs.ref/sg13g2_sram, are in physical/cmos5l-3sram/views and are
+not committed on this branch. Their SHA-256 values are in
+docs/phase5a_physical_feasibility.md. This branch does not vendor the PDK.
