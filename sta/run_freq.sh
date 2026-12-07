@@ -33,6 +33,15 @@ open(os.environ["STA_PDK_FILE"], "w").write(str(version.get_dir(home)))
 PY
 PDK_DIR=$(cat "$STA_PDK_FILE")
 echo "PDK_DIR $PDK_DIR"
+python3 -m pip install 'lln-openroad==26.4.post5'
+python3 - << 'PY'
+import pathlib, sys, sysconfig
+print("exe", sys.executable)
+root = pathlib.Path(sysconfig.get_paths()["purelib"])
+print("pure", root)
+for p in sorted(root.glob("*openroad*")):
+    print("pkg", p.name)
+PY
 OPENROAD=(python3 -m openroad_bin)
 echo "OPENROAD python3 -m openroad_bin"
 
@@ -149,7 +158,7 @@ PY
     rc=$?
     set -e
     echo "OPENROAD_RC $rc" | tee -a "$OUT"
-    grep '^RESULT ' "$ROOT/sta/out/${mhz}_${corner}.log" | tee -a "$OUT"
+    grep '^RESULT ' "$ROOT/sta/out/${mhz}_${corner}.log" | tee -a "$OUT" || true
     if [[ $rc -ne 0 ]]; then
       tail -50 "$ROOT/sta/out/${mhz}_${corner}.log" | tee -a "$OUT"
       exit 1
