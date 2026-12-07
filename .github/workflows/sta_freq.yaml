@@ -1,0 +1,50 @@
+# Timing sweep of the already routed chip. Does not run the GDS flow and
+# does not change CLOCK_PERIOD in src/config.json.
+name: sta-frequency
+
+on:
+  push:
+    branches: [sta-multicorner]
+    paths-ignore:
+      - sta/freq_result.txt
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  sta:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 90
+    steps:
+      - name: checkout
+        uses: actions/checkout@v7
+
+      - name: python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: LibreLane 3.1.0.dev8
+        run: pip install librelane==3.1.0.dev8
+
+      - name: Routed database from run 47702075751
+        uses: actions/download-artifact@v4
+        with:
+          name: GDS_logs
+          run-id: 47702075751
+          github-token: ${{ github.token }}
+          path: routed
+
+      - name: Multi-corner STA
+        run: bash sta/run_freq.sh routed
+
+      - name: Publish the table
+        run: |
+          cp routed/sta/freq_result.txt sta/freq_result.txt
+          git config user.email "sta-frequency@users.noreply.github.com"
+          git config user.name "sta-frequency"
+          git add sta/freq_result.txt
+          git commit -m "Record multi-corner STA of the frozen route"
+          git push
