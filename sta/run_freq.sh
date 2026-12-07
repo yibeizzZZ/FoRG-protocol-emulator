@@ -33,16 +33,8 @@ open(os.environ["STA_PDK_FILE"], "w").write(str(version.get_dir(home)))
 PY
 PDK_DIR=$(cat "$STA_PDK_FILE")
 echo "PDK_DIR $PDK_DIR"
-OPENROAD=$(python3 - << 'PY'
-import pathlib, sysconfig
-root = pathlib.Path(sysconfig.get_paths()["purelib"])
-hits = [p for p in root.rglob("openroad") if p.is_file() and p.stat().st_mode & 0o111]
-if not hits:
-    raise SystemExit("openroad binary not installed")
-print(hits[0])
-PY
-)
-echo "OPENROAD $OPENROAD"
+OPENROAD=(python3 -m openroad_bin)
+echo "OPENROAD python3 -m openroad_bin"
 
 pick_lib() {
   local pattern="$1"
@@ -110,7 +102,7 @@ OUT="$ROOT/sta/freq_result.txt"
   echo "librelane 3.1.0.dev8"
   echo "odb $ODB"
   echo "sdc_source $SDC_SRC"
-  "$OPENROAD" -version || true
+  "${OPENROAD[@]}" -version || true
 } > "$OUT"
 
 for mhz in 10 20 40 60; do
@@ -153,7 +145,7 @@ PY
     STA_SDC="$sdc" \
     STA_STDCELL_LIB="${STDCELL[$corner]}" \
     STA_SRAM_LIB="${SRAM[$corner]}" \
-      "$OPENROAD" -exit "$ROOT/sta/sta_one.tcl" > "$ROOT/sta/out/${mhz}_${corner}.log" 2>&1
+      "${OPENROAD[@]}" -exit "$ROOT/sta/sta_one.tcl" > "$ROOT/sta/out/${mhz}_${corner}.log" 2>&1
     rc=$?
     set -e
     echo "OPENROAD_RC $rc" | tee -a "$OUT"
