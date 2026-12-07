@@ -38,13 +38,16 @@ jobs:
           path: routed
 
       - name: Multi-corner STA
-        run: bash sta/run_freq.sh routed
+        run: bash sta/run_freq.sh routed > sta/run_log.txt 2>&1
 
       - name: Publish the table
+        if: always()
         run: |
-          cp routed/sta/freq_result.txt sta/freq_result.txt
+          cp routed/sta/freq_result.txt sta/freq_result.txt 2>/dev/null || true
           git config user.email "sta-frequency@users.noreply.github.com"
           git config user.name "sta-frequency"
-          git add sta/freq_result.txt
+          git add sta/run_log.txt
+          if [ -f sta/freq_result.txt ]; then git add sta/freq_result.txt; fi
+          git diff --cached --quiet && exit 0
           git commit -m "Record multi-corner STA of the frozen route"
           git push

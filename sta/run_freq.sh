@@ -4,6 +4,8 @@
 set -euo pipefail
 
 ROOT="${1:-.}"
+echo "ROOT $ROOT"
+find "$ROOT" -maxdepth 3 -type d | head -60
 export PDK_ROOT="${PDK_ROOT:-${RUNNER_TEMP:-/tmp}/pdk}"
 mkdir -p "$PDK_ROOT" "$ROOT/sta/out"
 
