@@ -5,4 +5,4 @@ sdc_source routed/runs/wokwi/final/sdc/tt_um_protocol_oracle_u.sdc
 RUN 10 nom_typ_1p20V_25C spef=routed/runs/wokwi/final/spef/nom/tt_um_protocol_oracle_u.nom.spef
 LIB /home/runner/work/_temp/pdk/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib
 SRAM /home/runner/work/_temp/pdk/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_256x16_c2_bm_bist_typ_1p20V_25C.lib
-OPENROAD_RC 127
+OPENROAD_RC 1
