@@ -1,13 +1,14 @@
-# Full-chip hardening of frozen tt_um_protocol_oracle_u.
-# Full-height Metal4 stripes. No TopMetal1. OpenROAD.IRDropReport stays off
-# because analyze_power_grid treats the SRAM LEF Metal4 spacing bar as a short.
-# That step did not pass. See docs/lef_metal4_obstruction.md.
-# This workflow does not submit a design for fabrication.
+# Hardening of experimental tt_um_protocol_oracle_od.
+# Same three-SRAM full-height Metal4 flow as physical-cmos5l-oracle-u.
+# That branch and its passing GDS are not changed. This workflow does not
+# submit a design for fabrication.
+# OpenROAD.IRDropReport stays off because analyze_power_grid treats the SRAM
+# LEF Metal4 spacing bar as a short.
 name: gds
 
 on:
   push:
-    branches: [physical-cmos5l-oracle-u]
+    branches: [physical-cmos5l-oracle-od]
   workflow_dispatch:
 
 jobs:

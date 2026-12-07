@@ -5,11 +5,11 @@ project:
   title: "Protocol Oracle unified ASIC"
   author: "Protocol Oracle"
   discord: ""
-  description: "Frozen tt_um_protocol_oracle_u. Two engines, three 256x16 SRAMs, SPI and config, full-height Metal4 power."
+  description: "Experimental tt_um_protocol_oracle_od. Same three SRAMs and full-height Metal4 flow. The frozen GDS on physical-cmos5l-oracle-u stays the fallback. Not a fabrication submission."
   language: "Verilog"
   clock_hz: 10000000
   tiles: "8x4"
-  top_module: "tt_um_protocol_oracle_u"
+  top_module: "tt_um_protocol_oracle_od"
   source_files:
     - "ihp_sram_bb.v"
     - "oracle_imem.v"
@@ -19,6 +19,7 @@ project:
     - "forg_sat_mem.v"
     - "forg_sat_sram_sp256x16.v"
     - "tt_um_protocol_oracle_u.v"
+    - "tt_um_protocol_oracle_od.v"
 pinout:
   ui[0]: "spi_cs_n"
   ui[1]: "spi_sclk"
