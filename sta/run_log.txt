@@ -66,13 +66,31 @@ Downloading common.tar.zst… ━━━━━━━━━━━━━━━━�
 Downloading sg13cmos5l_sram.tar.zst… ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100% 0:00:00
 Downloading sg13cmos5l_stdcell.tar.zst… ━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100% 0:00:00
 PDK_DIR /home/runner/work/_temp/pdk/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26
+Collecting lln-openroad==26.4.post5
+  Downloading lln_openroad-26.4.post5-cp310-abi3-manylinux_2_27_x86_64.whl.metadata (3.5 kB)
+Downloading lln_openroad-26.4.post5-cp310-abi3-manylinux_2_27_x86_64.whl (103.1 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 103.1/103.1 MB 34.8 MB/s  0:00:03
+Installing collected packages: lln-openroad
+Successfully installed lln-openroad-26.4.post5
+exe /opt/hostedtoolcache/Python/3.11.18/x64/bin/python3
+pure /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages
+pkg _openroad.so
+pkg _openroad_loader.py
+pkg lln_openroad-26.4.post5.dist-info
+pkg openroad
+pkg openroad_bin
 OPENROAD python3 -m openroad_bin
 ODB routed/runs/wokwi/final/odb/tt_um_protocol_oracle_u.odb
 SDC routed/runs/wokwi/final/sdc/tt_um_protocol_oracle_u.sdc
 routed/runs/wokwi/55-openroad-rcx/nom/tt_um_protocol_oracle_u.nom.spef
 routed/runs/wokwi/final/spef/nom/tt_um_protocol_oracle_u.nom.spef
-/opt/hostedtoolcache/Python/3.11.18/x64/bin/python3: No module named openroad_bin
+Performing first-time extraction for OpenROAD binary...
 RUN 10 nom_typ_1p20V_25C spef=routed/runs/wokwi/final/spef/nom/tt_um_protocol_oracle_u.nom.spef
 LIB /home/runner/work/_temp/pdk/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib
 SRAM /home/runner/work/_temp/pdk/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_256x16_c2_bm_bist_typ_1p20V_25C.lib
 OPENROAD_RC 1
+OpenROAD e1af4a192d 
+Features included (+) or not (-): -GPU -GUI -Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+couldn't read file "routed/sta/sta_one.tcl": no such file or directory
