@@ -4,6 +4,7 @@
 set -euo pipefail
 
 ROOT="${1:-.}"
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 echo "ROOT $ROOT"
 find "$ROOT" -maxdepth 3 -type d | head -60
 export PDK_ROOT="${PDK_ROOT:-${RUNNER_TEMP:-/tmp}/pdk}"
@@ -154,7 +155,7 @@ PY
     STA_SDC="$sdc" \
     STA_STDCELL_LIB="${STDCELL[$corner]}" \
     STA_SRAM_LIB="${SRAM[$corner]}" \
-      "${OPENROAD[@]}" -exit "$ROOT/sta/sta_one.tcl" > "$ROOT/sta/out/${mhz}_${corner}.log" 2>&1
+      "${OPENROAD[@]}" -exit "$SCRIPT_DIR/sta_one.tcl" > "$ROOT/sta/out/${mhz}_${corner}.log" 2>&1
     rc=$?
     set -e
     echo "OPENROAD_RC $rc" | tee -a "$OUT"
