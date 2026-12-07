@@ -60,19 +60,15 @@ if { $top != "" } {
     set crosses [join $tags ,]
 }
 
-redirect -variable unconstrained_txt {
-    check_setup -unconstrained_endpoints -no_input_delay -multiple_clock -no_clock -loops -generated_clocks
-}
-set unconstrained_n 0
-foreach line [split $unconstrained_txt \n] {
-    if { [string match -nocase *unconstrained* $line] && [string match *endpoint* $line] } {
-        if { [regexp {([0-9]+)[^\n]*unconstrained endpoint} $line -> n] } {
-            set unconstrained_n $n
-        }
-    }
+set unconstrained_n na
+if { ![catch {set upaths [find_timing_paths -unconstrained -group_path_count 100000]} err] } {
+    set unconstrained_n [llength $upaths]
 }
 
 puts "RESULT corner=$corner period=$period setup=$setup hold=$hold tns=$tns htns=$htns setup_endpoints=$setup_n hold_endpoints=$hold_n unconstrained=$unconstrained_n r2r_setup=$r2r_slack r2r_hold=$r2r_hold start=$start_name end=$end_name crosses=$crosses"
+flush stdout
 puts "UNCONSTRAINED_BEGIN"
-puts $unconstrained_txt
+if { [catch {check_setup -unconstrained_endpoints -no_input_delay -multiple_clock -no_clock -loops -generated_clocks} msg] } {
+    puts "check_setup failed: $msg"
+}
 puts "UNCONSTRAINED_END"
