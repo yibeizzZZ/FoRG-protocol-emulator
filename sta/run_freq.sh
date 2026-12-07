@@ -9,7 +9,8 @@ find "$ROOT" -maxdepth 3 -type d | head -60
 export PDK_ROOT="${PDK_ROOT:-${RUNNER_TEMP:-/tmp}/pdk}"
 mkdir -p "$PDK_ROOT" "$ROOT/sta/out"
 
-PDK_DIR=$(python3 - << 'PY'
+export STA_PDK_FILE="$ROOT/sta/pdk_dir.txt"
+python3 - << 'PY'
 import os
 import ciel
 from ciel.source import StaticWebDataSource
@@ -28,10 +29,11 @@ version = ciel.fetch(
     data_source=StaticWebDataSource("https://fossi-foundation.github.io/ciel-releases"),
     include_libraries=["sg13cmos5l_stdcell", "sg13cmos5l_sram"],
 )
-print(version.get_dir(home))
+open(os.environ["STA_PDK_FILE"], "w").write(str(version.get_dir(home)))
 PY
-)
+PDK_DIR=$(cat "$STA_PDK_FILE")
 echo "PDK_DIR $PDK_DIR"
+find "$PDK_DIR" -name '*.lib' | sort
 
 pick_lib() {
   local pattern="$1"
