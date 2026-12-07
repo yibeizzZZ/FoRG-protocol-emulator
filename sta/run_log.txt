@@ -69,7 +69,7 @@ PDK_DIR /home/runner/work/_temp/pdk/ciel/ihp-sg13/versions/e73adb4045731ddec2163
 Collecting lln-openroad==26.4.post5
   Downloading lln_openroad-26.4.post5-cp310-abi3-manylinux_2_27_x86_64.whl.metadata (3.5 kB)
 Downloading lln_openroad-26.4.post5-cp310-abi3-manylinux_2_27_x86_64.whl (103.1 MB)
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 103.1/103.1 MB 63.4 MB/s  0:00:01
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 103.1/103.1 MB 11.5 MB/s  0:00:09
 Installing collected packages: lln-openroad
 Successfully installed lln-openroad-26.4.post5
 exe /opt/hostedtoolcache/Python/3.11.18/x64/bin/python3
@@ -88,20 +88,61 @@ Performing first-time extraction for OpenROAD binary...
 RUN 10 nom_typ_1p20V_25C spef=routed/runs/wokwi/final/spef/nom/tt_um_protocol_oracle_u.nom.spef
 LIB /home/runner/work/_temp/pdk/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib
 SRAM /home/runner/work/_temp/pdk/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_256x16_c2_bm_bist_typ_1p20V_25C.lib
-OPENROAD_RC 1
-OpenROAD e1af4a192d 
-Features included (+) or not (-): -GPU -GUI -Python
-This program is licensed under the BSD-3 license. See the LICENSE file for details.
-Components of this program may be licensed under more restrictive licenses which must be honored.
-invalid command name "redirect"
-    while executing
-"::unknown {*}$args"
-    (procedure "sta_unknown" line 27)
-    invoked from within
-"sta_unknown redirect -variable unconstrained_txt {
-    check_setup -unconstrained_endpoints -no_input_delay -multiple_clock -no_clock -loops -generate..."
-    invoked from within
-"redirect -variable unconstrained_txt {
-    check_setup -unconstrained_endpoints -no_input_delay -multiple_clock -no_clock -loops -generated_clocks
-}"
-    (file "/home/runner/work/FoRG-protocol-emulator/FoRG-protocol-emulator/sta/sta_one.tcl" line 63)
+OPENROAD_RC 0
+RESULT corner=nom_typ_1p20V_25C period=100.0000 setup=59.46642457882856 hold=0.29877390296361833 tns=0.0 htns=0.0 setup_endpoints=0 hold_endpoints=0 unconstrained=639 r2r_setup=95.491310 r2r_hold=0.298774 start=ui_in[6] end=uo_out[1] crosses=io_or_other
+RUN 10 nom_slow_1p08V_125C spef=routed/runs/wokwi/final/spef/nom/tt_um_protocol_oracle_u.nom.spef
+LIB /home/runner/work/_temp/pdk/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_slow_1p08V_125C.lib
+SRAM /home/runner/work/_temp/pdk/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_256x16_c2_bm_bist_slow_1p08V_125C.lib
+OPENROAD_RC 0
+RESULT corner=nom_slow_1p08V_125C period=100.0000 setup=59.29849490390964 hold=0.6092516663615404 tns=0.0 htns=0.0 setup_endpoints=0 hold_endpoints=0 unconstrained=639 r2r_setup=93.013222 r2r_hold=0.609252 start=ui_in[6] end=uo_out[1] crosses=io_or_other
+RUN 10 nom_fast_1p32V_m40C spef=routed/runs/wokwi/final/spef/nom/tt_um_protocol_oracle_u.nom.spef
+LIB /home/runner/work/_temp/pdk/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_fast_1p32V_m40C.lib
+SRAM /home/runner/work/_temp/pdk/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_256x16_c2_bm_bist_fast_1p32V_m55C.lib
+OPENROAD_RC 0
+RESULT corner=nom_fast_1p32V_m40C period=100.0000 setup=59.56597872435149 hold=0.11433548875738174 tns=0.0 htns=0.0 setup_endpoints=0 hold_endpoints=0 unconstrained=639 r2r_setup=96.837288 r2r_hold=0.114335 start=ui_in[6] end=uo_out[1] crosses=io_or_other
+RUN 20 nom_typ_1p20V_25C spef=routed/runs/wokwi/final/spef/nom/tt_um_protocol_oracle_u.nom.spef
+LIB /home/runner/work/_temp/pdk/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib
+SRAM /home/runner/work/_temp/pdk/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_256x16_c2_bm_bist_typ_1p20V_25C.lib
+OPENROAD_RC 0
+RESULT corner=nom_typ_1p20V_25C period=50.0000 setup=9.466424356783946 hold=0.29877390296361833 tns=0.0 htns=0.0 setup_endpoints=0 hold_endpoints=0 unconstrained=639 r2r_setup=45.491306 r2r_hold=0.298774 start=ui_in[6] end=uo_out[1] crosses=io_or_other
+RUN 20 nom_slow_1p08V_125C spef=routed/runs/wokwi/final/spef/nom/tt_um_protocol_oracle_u.nom.spef
+LIB /home/runner/work/_temp/pdk/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_slow_1p08V_125C.lib
+SRAM /home/runner/work/_temp/pdk/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_256x16_c2_bm_bist_slow_1p08V_125C.lib
+OPENROAD_RC 0
+RESULT corner=nom_slow_1p08V_125C period=50.0000 setup=9.298494681865028 hold=0.6092516663615404 tns=0.0 htns=0.0 setup_endpoints=0 hold_endpoints=0 unconstrained=639 r2r_setup=43.013218 r2r_hold=0.609252 start=ui_in[6] end=uo_out[1] crosses=io_or_other
+RUN 20 nom_fast_1p32V_m40C spef=routed/runs/wokwi/final/spef/nom/tt_um_protocol_oracle_u.nom.spef
+LIB /home/runner/work/_temp/pdk/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_fast_1p32V_m40C.lib
+SRAM /home/runner/work/_temp/pdk/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_256x16_c2_bm_bist_fast_1p32V_m55C.lib
+OPENROAD_RC 0
+RESULT corner=nom_fast_1p32V_m40C period=50.0000 setup=9.565978502306876 hold=0.11433548875738174 tns=0.0 htns=0.0 setup_endpoints=0 hold_endpoints=0 unconstrained=639 r2r_setup=46.837284 r2r_hold=0.114335 start=ui_in[6] end=uo_out[1] crosses=io_or_other
+RUN 40 nom_typ_1p20V_25C spef=routed/runs/wokwi/final/spef/nom/tt_um_protocol_oracle_u.nom.spef
+LIB /home/runner/work/_temp/pdk/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib
+SRAM /home/runner/work/_temp/pdk/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_256x16_c2_bm_bist_typ_1p20V_25C.lib
+OPENROAD_RC 0
+RESULT corner=nom_typ_1p20V_25C period=25.0000 setup=-15.533573089703026 hold=0.29877390296361833 tns=-15.533573089703026 htns=0.0 setup_endpoints=1 hold_endpoints=0 unconstrained=639 r2r_setup=20.491308 r2r_hold=0.298774 start=ui_in[6] end=uo_out[1] crosses=io_or_other
+RUN 40 nom_slow_1p08V_125C spef=routed/runs/wokwi/final/spef/nom/tt_um_protocol_oracle_u.nom.spef
+LIB /home/runner/work/_temp/pdk/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_slow_1p08V_125C.lib
+SRAM /home/runner/work/_temp/pdk/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_256x16_c2_bm_bist_slow_1p08V_125C.lib
+OPENROAD_RC 0
+RESULT corner=nom_slow_1p08V_125C period=25.0000 setup=-15.701502764621942 hold=0.6092516663615404 tns=-16.26299141386795 htns=0.0 setup_endpoints=2 hold_endpoints=0 unconstrained=639 r2r_setup=18.013220 r2r_hold=0.609252 start=ui_in[6] end=uo_out[1] crosses=io_or_other
+RUN 40 nom_fast_1p32V_m40C spef=routed/runs/wokwi/final/spef/nom/tt_um_protocol_oracle_u.nom.spef
+LIB /home/runner/work/_temp/pdk/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_fast_1p32V_m40C.lib
+SRAM /home/runner/work/_temp/pdk/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_256x16_c2_bm_bist_fast_1p32V_m55C.lib
+OPENROAD_RC 0
+RESULT corner=nom_fast_1p32V_m40C period=25.0000 setup=-15.434018944180094 hold=0.11433548875738174 tns=-15.434018944180094 htns=0.0 setup_endpoints=1 hold_endpoints=0 unconstrained=639 r2r_setup=21.837286 r2r_hold=0.114335 start=ui_in[6] end=uo_out[1] crosses=io_or_other
+RUN 60 nom_typ_1p20V_25C spef=routed/runs/wokwi/final/spef/nom/tt_um_protocol_oracle_u.nom.spef
+LIB /home/runner/work/_temp/pdk/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib
+SRAM /home/runner/work/_temp/pdk/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_256x16_c2_bm_bist_typ_1p20V_25C.lib
+OPENROAD_RC 0
+RESULT corner=nom_typ_1p20V_25C period=16.6667 setup=-23.866871821084445 hold=0.29877390296361833 tns=-2876.8689293974744 htns=0.0 setup_endpoints=568 hold_endpoints=0 unconstrained=639 r2r_setup=12.158010 r2r_hold=0.298774 start=ui_in[6] end=uo_out[1] crosses=io_or_other
+RUN 60 nom_slow_1p08V_125C spef=routed/runs/wokwi/final/spef/nom/tt_um_protocol_oracle_u.nom.spef
+LIB /home/runner/work/_temp/pdk/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_slow_1p08V_125C.lib
+SRAM /home/runner/work/_temp/pdk/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_256x16_c2_bm_bist_slow_1p08V_125C.lib
+OPENROAD_RC 0
+RESULT corner=nom_slow_1p08V_125C period=16.6667 setup=-24.034801496003364 hold=0.6092516663615404 tns=-3408.0065742968486 htns=0.0 setup_endpoints=568 hold_endpoints=0 unconstrained=639 r2r_setup=9.679921 r2r_hold=0.609252 start=ui_in[6] end=uo_out[1] crosses=io_or_other
+RUN 60 nom_fast_1p32V_m40C spef=routed/runs/wokwi/final/spef/nom/tt_um_protocol_oracle_u.nom.spef
+LIB /home/runner/work/_temp/pdk/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/lib/sg13cmos5l_stdcell_fast_1p32V_m40C.lib
+SRAM /home/runner/work/_temp/pdk/ciel/ihp-sg13/versions/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_sram/lib/RM_IHPSG13_1P_256x16_c2_bm_bist_fast_1p32V_m55C.lib
+OPENROAD_RC 0
+RESULT corner=nom_fast_1p32V_m40C period=16.6667 setup=-23.767317675561515 hold=0.11433548875738174 tns=-2582.4222851077234 htns=0.0 setup_endpoints=568 hold_endpoints=0 unconstrained=639 r2r_setup=13.503987 r2r_hold=0.114335 start=ui_in[6] end=uo_out[1] crosses=io_or_other
+cp: 'routed/sta/freq_result.txt' and 'routed/sta/freq_result.txt' are the same file
