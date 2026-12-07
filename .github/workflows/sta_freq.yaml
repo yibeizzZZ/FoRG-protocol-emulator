@@ -30,12 +30,15 @@ jobs:
         run: pip install librelane==3.1.0.dev8
 
       - name: Routed database from run 47702075751
-        uses: actions/download-artifact@v4
-        with:
-          name: GDS_logs
-          run-id: 47702075751
-          github-token: ${{ github.token }}
-          path: routed
+        run: |
+          set -euo pipefail
+          curl -fL -H "Authorization: Bearer ${{ github.token }}" \
+            -H "Accept: application/vnd.github+json" \
+            -o /tmp/gds_logs.zip \
+            "https://api.github.com/repos/${{ github.repository }}/actions/artifacts/16010160311/zip"
+          mkdir -p routed
+          unzip -q /tmp/gds_logs.zip -d routed
+          find routed -name 'tt_um_protocol_oracle_u.odb' -o -name 'tt_um_protocol_oracle_u.sdc' -o -name '*.spef'
 
       - name: Multi-corner STA
         run: bash sta/run_freq.sh routed > sta/run_log.txt 2>&1
