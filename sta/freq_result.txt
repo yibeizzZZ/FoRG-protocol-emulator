@@ -11,4 +11,15 @@ OpenROAD e1af4a192d
 Features included (+) or not (-): -GPU -GUI -Python
 This program is licensed under the BSD-3 license. See the LICENSE file for details.
 Components of this program may be licensed under more restrictive licenses which must be honored.
-couldn't read file "routed/sta/sta_one.tcl": no such file or directory
+invalid command name "redirect"
+    while executing
+"::unknown {*}$args"
+    (procedure "sta_unknown" line 27)
+    invoked from within
+"sta_unknown redirect -variable unconstrained_txt {
+    check_setup -unconstrained_endpoints -no_input_delay -multiple_clock -no_clock -loops -generate..."
+    invoked from within
+"redirect -variable unconstrained_txt {
+    check_setup -unconstrained_endpoints -no_input_delay -multiple_clock -no_clock -loops -generated_clocks
+}"
+    (file "/home/runner/work/FoRG-protocol-emulator/FoRG-protocol-emulator/sta/sta_one.tcl" line 63)
